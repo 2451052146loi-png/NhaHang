@@ -1,0 +1,34 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Bếp chế biến{% endblock %}
+
+{% block content %}
+<h1 class="text-center text-success mt-2">DANH SÁCH MÓN CẦN CHẾ BIẾN</h1>
+
+{% if ds_mon %}
+<table class="table mt-3">
+    <tr>
+        <th>STT</th>
+        <th>Món ăn</th>
+        <th>Số lượng</th>
+        <th>Trạng thái</th>
+        <th>Ghi chú</th>
+        <th></th>
+    </tr>
+    {% for c in ds_mon %}
+    <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ c.mon_an.ten_mon }}</td>
+        <td>{{ c.so_luong }}</td>
+        <td>{{ c.trang_thai_che_bien }}</td>
+        <td>{{ c.ghi_chu or '' }}</td>
+        <td><button class="btn btn-success btn-sm">Xác nhận xong</button></td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="alert alert-info mt-3">
+    Chưa có món nào cần chế biến!
+</div>
+{% endif %}
+{% endblock %}

@@ -1,5 +1,30 @@
-{% extends 'admin/master.html' %}
+{% extends 'layout/base.html' %}
 
-{% block body %}
-<h1 class="text-center text-success">TRANG QUẢN TRỊ NHÀ HÀNG</h1>
+{% block title %}Thực đơn{% endblock %}
+
+{% block content %}
+<ul class="pagination mt-2">
+    {% for i in range(1, pages + 1) %}
+    <li class="page-item"><a class="page-link" href="/?page={{ i }}">{{ i }}</a></li>
+    {% endfor %}
+</ul>
+{% if mon_ans %}
+<div class="row">
+    {% for m in mon_ans %}
+    <div class="col-md-3 col-6 p-2">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">{{ m.ten_mon }}</h4>
+                <p class="card-text">{{ "{:,.0f}".format(m.don_gia) }} VNĐ</p>
+                <a href="/goi-mon" class="btn btn-danger">Gọi món</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-warning mt-2">
+    KHÔNG có món ăn nào!
+</div>
+{% endif %}
 {% endblock %}
