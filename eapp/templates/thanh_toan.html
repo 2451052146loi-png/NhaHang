@@ -1,0 +1,32 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Thanh toán hóa đơn{% endblock %}
+
+{% block content %}
+<h1 class="text-center text-success mt-2">THANH TOÁN HÓA ĐƠN</h1>
+
+{% if ds_phieu %}
+<table class="table mt-3">
+    <tr>
+        <th>Mã phiếu</th>
+        <th>Bàn</th>
+        <th>Ngày giờ tạo</th>
+        <th>Trạng thái</th>
+        <th></th>
+    </tr>
+    {% for p in ds_phieu %}
+    <tr>
+        <td>{{ p.id }}</td>
+        <td>Bàn {{ p.ban.so_ban }}</td>
+        <td>{{ p.ngay_gio_tao }}</td>
+        <td>{{ p.trang_thai }}</td>
+        <td><button class="btn btn-danger btn-sm">Thanh toán</button></td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<div class="alert alert-info mt-3">
+    Không có bàn nào cần thanh toán!
+</div>
+{% endif %}
+{% endblock %}
