@@ -1,30 +1,58 @@
-{% extends 'layout/base.html' %}
+{% extends 'admin/master.html' %}
 
-{% block title %}Thực đơn{% endblock %}
+{% block body %}
+{% if current_user.is_authenticated %}
+<h1 class="text-center text-success">TRANG QUẢN TRỊ NHÀ HÀNG</h1>
+<h4>Chào <span class="text-success">{{ current_user.ho_ten }}!</span></h4>
 
-{% block content %}
-<ul class="pagination mt-2">
-    {% for i in range(1, pages + 1) %}
-    <li class="page-item"><a class="page-link" href="/?page={{ i }}">{{ i }}</a></li>
-    {% endfor %}
-</ul>
-{% if mon_ans %}
-<div class="row">
-    {% for m in mon_ans %}
-    <div class="col-md-3 col-6 p-2">
-        <div class="card">
-            <div class="card-body">
-                <h4 class="card-title">{{ m.ten_mon }}</h4>
-                <p class="card-text">{{ "{:,.0f}".format(m.don_gia) }} VNĐ</p>
-                <a href="/goi-mon" class="btn btn-danger">Gọi món</a>
-            </div>
-        </div>
-    </div>
-    {% endfor %}
+<div class="row mt-3">
+  <div class="col-5">
+    <table class="table table-bordered">
+      <tr>
+        <th>Id</th>
+        <th>Tên nhóm món</th>
+        <th>Số lượng món</th>
+      </tr>
+      {% for s in stats %}
+      <tr>
+        <td>{{ s[0] }}</td>
+        <td>{{ s[1] }}</td>
+        <td>{{ s[2] }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="col-7">
+    <canvas id="myChart"></canvas>
+  </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+  window.onload = function() {
+    let data = [];
+    let labels = [];
+    {% for s in stats %}
+      data.push({{ s[2] }});
+      labels.push('{{ s[1] }}');
+    {% endfor %}
+    drawChart(data, labels, 'Số lượng món ăn', 'pie', 'myChart');
+  }
+</script>
 {% else %}
-<div class="alert alert-warning mt-2">
-    KHÔNG có món ăn nào!
-</div>
+<h1 class="text-center text-success">ĐĂNG NHẬP QUẢN TRỊ</h1>
+
+<form method="post" action="/login?next=/admin">
+  <div class="form-group">
+    <label for="username">Tên đăng nhập:</label>
+    <input type="text" class="form-control" placeholder="Tên đăng nhập" id="username" name="username" required />
+  </div>
+  <div class="form-group">
+    <label for="pwd">Mật khẩu:</label>
+    <input type="password" class="form-control" placeholder="Mật khẩu" id="pwd" name="password" required />
+  </div>
+  <button type="submit" class="btn btn-primary mt-2">Đăng nhập</button>
+</form>
 {% endif %}
 {% endblock %}

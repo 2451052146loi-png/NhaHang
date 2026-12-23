@@ -3,10 +3,25 @@
 {% block body %}
 <h1 class="text-center text-success">THỐNG KÊ - BÁO CÁO DOANH THU</h1>
 
+<form method="get" action="" class="row mt-3 mb-3">
+  <div class="col-4">
+    <label>Lọc theo ngày:</label>
+    <input type="date" name="ngay" value="{{ ngay }}" class="form-control" />
+  </div>
+  <div class="col-4">
+    <label>Hoặc lọc theo tháng:</label>
+    <input type="month" name="thang" value="{{ thang }}" class="form-control" />
+  </div>
+  <div class="col-4 d-flex align-items-end">
+    <button class="btn btn-info me-2" type="submit">Xem doanh thu</button>
+    <a href="/admin/statsview/" class="btn btn-secondary">Tất cả</a>
+  </div>
+</form>
+
 <div class="row mt-3">
   <div class="col-6">
-    <h4>Tổng doanh thu theo ngày</h4>
-    <table class="table">
+    <h4>Bảng doanh thu</h4>
+    <table class="table table-bordered">
       <tr>
         <th>Ngày</th>
         <th>Số đơn hàng</th>
@@ -16,14 +31,14 @@
       <tr>
         <td>{{ d[0] }}</td>
         <td>{{ d[1] }}</td>
-        <td>{{ "{:,.0f}".format(d[2]) }} VNĐ</td>
+        <td>{{ "{:,.0f}".format(d[2] or 0) }} VNĐ</td>
       </tr>
       {% endfor %}
     </table>
   </div>
   <div class="col-6">
     <h4>Danh sách món bán chạy</h4>
-    <table class="table">
+    <table class="table table-bordered">
       <tr>
         <th>Id</th>
         <th>Tên món</th>
@@ -42,30 +57,16 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
 <script>
   window.onload = function() {
-    const ctx = document.getElementById('monChart');
-    if (!ctx) return;
-
     let data = [];
     let labels = [];
-
     {% for m in mon_ban_chay %}
       data.push({{ m[2] }});
       labels.push('{{ m[1] }}');
     {% endfor %}
-
-    new Chart(ctx, {
-      type: 'pie',
-      data: {
-        labels: labels,
-        datasets: [{
-          label: '# Số lượng bán',
-          data: data,
-          borderWidth: 1
-        }]
-      }
-    });
+    drawChart(data, labels, 'Số lượng bán', 'pie', 'monChart');
   }
 </script>
 {% endblock %}
