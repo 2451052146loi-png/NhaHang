@@ -9,7 +9,6 @@
                 <li class="nav-item">
                     <a class="nav-link" href="/">Gọi món</a>
                 </li>
-                {% if current_user.is_authenticated %}
                 <li class="nav-item">
                     <a class="nav-link" href="/bep">Bếp</a>
                 </li>
@@ -17,12 +16,19 @@
                     <a class="nav-link" href="/thanh-toan">Thanh toán</a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link text-warning" href="/admin">Quản trị & Thống kê</a>
+                </li>
+                {% if current_user.is_authenticated %}
+                <li class="nav-item">
                     <a class="nav-link text-success" href="/">Chào {{ current_user.ho_ten }}!</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link text-danger" href="/logout">Đăng xuất</a>
                 </li>
                 {% else %}
+                <li class="nav-item">
+                    <a class="nav-link text-info" href="/register">Đăng ký</a>
+                </li>
                 <li class="nav-item">
                     <a class="nav-link text-success" href="/login">Đăng nhập</a>
                 </li>

@@ -1,0 +1,33 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Đăng ký{% endblock %}
+
+{% block content %}
+<h1 class="text-center text-success mt-2">ĐĂNG KÝ TÀI KHOẢN</h1>
+
+{% if err_msg %}
+<div class="alert alert-danger">{{ err_msg }}</div>
+{% endif %}
+
+<form method="post" action="/register">
+    <div class="form-floating mb-3 mt-3">
+      <input type="text" class="form-control" id="ho_ten" placeholder="Họ và tên" name="ho_ten" required />
+      <label for="ho_ten">Họ và tên</label>
+    </div>
+    <div class="form-floating mb-3 mt-3">
+      <input type="text" class="form-control" id="username" placeholder="Tên đăng nhập" name="username" required />
+      <label for="username">Tên đăng nhập</label>
+    </div>
+    <div class="form-floating mb-3 mt-3">
+      <input type="password" class="form-control" id="password" placeholder="Mật khẩu" name="password" required />
+      <label for="password">Mật khẩu</label>
+    </div>
+    <div class="form-floating mb-3 mt-3">
+      <input type="password" class="form-control" id="confirm" placeholder="Xác nhận mật khẩu" name="confirm" required />
+      <label for="confirm">Xác nhận mật khẩu</label>
+    </div>
+    <div class="form-floating mb-3 mt-3">
+        <button class="btn btn-success">Đăng ký</button>
+    </div>
+</form>
+{% endblock %}

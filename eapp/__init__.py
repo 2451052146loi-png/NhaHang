@@ -10,3 +10,4 @@ app.config['PAGE_SIZE'] = 8
 
 db = SQLAlchemy(app=app)
 login = LoginManager(app=app)
+login.login_view = 'login_view'

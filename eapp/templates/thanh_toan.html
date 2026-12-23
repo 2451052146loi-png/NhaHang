@@ -5,28 +5,91 @@
 {% block content %}
 <h1 class="text-center text-success mt-2">THANH TOÁN HÓA ĐƠN</h1>
 
-{% if ds_phieu %}
-<table class="table mt-3">
-    <tr>
-        <th>Mã phiếu</th>
-        <th>Bàn</th>
-        <th>Ngày giờ tạo</th>
-        <th>Trạng thái</th>
-        <th></th>
-    </tr>
-    {% for p in ds_phieu %}
-    <tr>
-        <td>{{ p.id }}</td>
-        <td>Bàn {{ p.ban.so_ban }}</td>
-        <td>{{ p.ngay_gio_tao }}</td>
-        <td>{{ p.trang_thai }}</td>
-        <td><button class="btn btn-danger btn-sm">Thanh toán</button></td>
-    </tr>
-    {% endfor %}
-</table>
-{% else %}
-<div class="alert alert-info mt-3">
-    Không có bàn nào cần thanh toán!
+<div class="row mt-3">
+    <div class="col-md-5">
+        <h4>Danh sách bàn chưa thanh toán</h4>
+        {% if ds_phieu %}
+        <table class="table table-bordered">
+            <tr>
+                <th>Mã phiếu</th>
+                <th>Bàn</th>
+                <th>Trạng thái</th>
+                <th></th>
+            </tr>
+            {% for p in ds_phieu %}
+            <tr>
+                <td>#{{ p.id }}</td>
+                <td>Bàn {{ p.ban.so_ban }}</td>
+                <td>{{ p.trang_thai }}</td>
+                <td><a href="/thanh-toan?phieu_id={{ p.id }}" class="btn btn-primary btn-sm">Xem hóa đơn</a></td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <div class="alert alert-info">Không có hóa đơn cần thanh toán!</div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-7">
+        {% if hoa_don_da_luu %}
+        <div class="card p-3 border-success">
+            <h4 class="text-center text-success">HÓA ĐƠN ĐÃ THANH TOÁN #{{ hoa_don_da_luu.id }}</h4>
+            <p class="text-center">Bàn {{ hoa_don_da_luu.phieu_goi_mon.ban.so_ban }} - Ngày: {{ hoa_don_da_luu.ngay_thanh_toan.strftime('%d/%m/%Y %H:%M') }}</p>
+            <table class="table table-bordered mt-2">
+                <tr>
+                    <th>Món ăn</th>
+                    <th>SL</th>
+                    <th>Đơn giá</th>
+                    <th>Thành tiền</th>
+                </tr>
+                {% for c in hoa_don_da_luu.phieu_goi_mon.chi_tiets %}
+                <tr>
+                    <td>{{ c.mon_an.ten_mon }}</td>
+                    <td>{{ c.so_luong }}</td>
+                    <td>{{ "{:,.0f}".format(c.don_gia) }}</td>
+                    <td>{{ "{:,.0f}".format(c.so_luong * c.don_gia) }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            <p>Tổng tiền món: <strong>{{ "{:,.0f}".format(hoa_don_da_luu.tong_tien_mon) }} VNĐ</strong></p>
+            <p>Giảm giá: <strong>-{{ "{:,.0f}".format(hoa_don_da_luu.tien_giam_gia) }} VNĐ</strong></p>
+            <p>Thuế VAT: <strong>+{{ "{:,.0f}".format(hoa_don_da_luu.tien_vat) }} VNĐ</strong></p>
+            <h5 class="text-danger">Tổng thanh toán: {{ "{:,.0f}".format(hoa_don_da_luu.tong_thanh_toan) }} VNĐ</h5>
+
+            <div class="mt-3">
+                <button class="btn btn-primary" onclick="window.print()">In hóa đơn</button>
+                <a href="/thanh-toan" class="btn btn-secondary">Quay lại</a>
+            </div>
+        </div>
+        {% elif phieu_chon %}
+        <div class="card p-3">
+            <h4 class="text-center">HÓA ĐƠN TỔNG HỢP - BÀN {{ phieu_chon.ban.so_ban }}</h4>
+            <table class="table table-bordered mt-2">
+                <tr>
+                    <th>Món ăn</th>
+                    <th>SL</th>
+                    <th>Đơn giá</th>
+                    <th>Thành tiền</th>
+                </tr>
+                {% for c in phieu_chon.chi_tiets %}
+                <tr>
+                    <td>{{ c.mon_an.ten_mon }}</td>
+                    <td>{{ c.so_luong }}</td>
+                    <td>{{ "{:,.0f}".format(c.don_gia) }}</td>
+                    <td>{{ "{:,.0f}".format(c.so_luong * c.don_gia) }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+            <p>Tổng tiền món: <strong>{{ "{:,.0f}".format(chi_tiet_tien.tong_tien_mon) }} VNĐ</strong></p>
+            <p>Giảm giá (5% nếu > 500.000 VNĐ): <strong>-{{ "{:,.0f}".format(chi_tiet_tien.tien_giam_gia) }} VNĐ</strong></p>
+            <p>Thuế VAT (10%): <strong>+{{ "{:,.0f}".format(chi_tiet_tien.tien_vat) }} VNĐ</strong></p>
+            <h5 class="text-danger">Tổng thanh toán: {{ "{:,.0f}".format(chi_tiet_tien.tong_thanh_toan) }} VNĐ</h5>
+
+            <div class="mt-3">
+                <button class="btn btn-success" onclick="xacNhanThanhToan({{ phieu_chon.id }})">Xác nhận thanh toán</button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
 </div>
-{% endif %}
 {% endblock %}

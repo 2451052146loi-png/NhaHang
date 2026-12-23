@@ -3,6 +3,18 @@
 {% block title %}Gọi món tại bàn{% endblock %}
 
 {% block content %}
+{% if thong_baos %}
+<div class="alert alert-success mt-3">
+    <strong>Thông báo món hoàn thành từ bếp:</strong>
+    {% for tb in thong_baos %}
+    <div class="d-flex justify-content-between align-items-center mt-1">
+        <span>- {{ tb.noi_dung }}</span>
+        <button class="btn btn-outline-success btn-sm" onclick="daDocThongBao({{ tb.id }})">Đã đọc</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
 <div class="row mt-3">
     <div class="col-md-7 border-end">
         <ul class="nav nav-tabs mb-3">
@@ -17,72 +29,73 @@
         </ul>
 
         {% if tab == 'ban' %}
-            <div class="row">
-                {% for b in bans %}
-                <div class="col-md-4 col-6 p-2">
-                    <div class="card text-center">
-                        <div class="card-body">
-                            <h5 class="card-title">Bàn {{ b.so_ban }}</h5>
-                            <p class="card-text">{{ b.trang_thai }}</p>
-                            <a href="/?tab=thuc_don&ban_id={{ b.id }}" class="btn btn-primary btn-sm">Chọn bàn</a>
-                        </div>
+        <div class="row">
+            {% for b in bans %}
+            <div class="col-md-4 col-6 p-2">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">Bàn {{ b.so_ban }}</h5>
+                        <p class="card-text">{{ b.trang_thai }}</p>
+                        <a href="/?tab=thuc_don&ban_id={{ b.id }}" class="btn btn-primary btn-sm">Chọn bàn</a>
                     </div>
                 </div>
-                {% endfor %}
             </div>
+            {% endfor %}
+        </div>
         {% else %}
-            <form method="get" action="/" class="d-flex mb-2">
-                <input type="hidden" name="tab" value="thuc_don" />
-                {% if ban_id %}
-                <input type="hidden" name="ban_id" value="{{ ban_id }}" />
-                {% endif %}
-                <input class="form-control me-2" type="text" placeholder="Tìm món ăn..." name="kw" />
-                <button class="btn btn-primary" type="submit">Tìm</button>
-            </form>
+        <form method="get" action="/" class="d-flex mb-2">
+            <input type="hidden" name="tab" value="thuc_don" />
+            {% if ban_id %}<input type="hidden" name="ban_id" value="{{ ban_id }}" />{% endif %}
+            {% if nhom_mon_id %}<input type="hidden" name="nhom_mon_id" value="{{ nhom_mon_id }}" />{% endif %}
+            <input class="form-control me-2" type="text" placeholder="Tìm món ăn..." name="kw" value="{{ kw or '' }}" />
+            <button class="btn btn-primary" type="submit">Tìm</button>
+        </form>
 
-            <div class="mb-2">
-                <a href="/?tab=thuc_don{% if ban_id %}&ban_id={{ ban_id }}{% endif %}" class="btn btn-outline-primary btn-sm">Tất cả</a>
-                {% for n in nhom_mons %}
-                <a href="/?tab=thuc_don&nhom_mon_id={{ n.id }}{% if ban_id %}&ban_id={{ ban_id }}{% endif %}"
-                   class="btn btn-outline-secondary btn-sm">{{ n.ten_nhom }}</a>
-                {% endfor %}
-            </div>
+        <div class="mb-2">
+            <a href="/?tab=thuc_don{% if ban_id %}&ban_id={{ ban_id }}{% endif %}" class="btn btn-outline-primary btn-sm">Tất cả</a>
+            {% for n in nhom_mons %}
+            <a href="/?tab=thuc_don&nhom_mon_id={{ n.id }}{% if ban_id %}&ban_id={{ ban_id }}{% endif %}"
+               class="btn btn-outline-secondary btn-sm">{{ n.ten_nhom }}</a>
+            {% endfor %}
+        </div>
 
-            {% if mon_ans %}
-            <div class="row">
-                {% for m in mon_ans %}
-                <div class="col-md-4 col-6 p-2">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ m.ten_mon }}</h5>
-                            <p class="card-text text-primary">{{ "{:,.0f}".format(m.don_gia) }} VNĐ</p>
-                            <!-- TODO: Gửi yêu cầu thêm món vào phiếu gọi món của bàn đang chọn -->
-                            <button class="btn btn-danger btn-sm">Thêm</button>
+        {% if mon_ans %}
+        <div class="row">
+            {% for m in mon_ans %}
+            <div class="col-md-4 col-6 p-2">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ m.ten_mon }}</h5>
+                        <p class="card-text text-primary">{{ "{:,.0f}".format(m.don_gia) }} VNĐ</p>
+                        <input type="text" id="gc-{{ m.id }}" placeholder="Ghi chú..." class="form-control form-control-sm mb-2" />
+                        <div class="input-group input-group-sm">
+                            <input type="number" id="sl-{{ m.id }}" value="1" min="1" class="form-control" />
+                            <button class="btn btn-danger" onclick="themMon('{{ ban_id or '' }}', {{ m.id }})">Thêm</button>
                         </div>
                     </div>
                 </div>
-                {% endfor %}
             </div>
+            {% endfor %}
+        </div>
 
-            <ul class="pagination mt-2">
-                {% for i in range(1, pages + 1) %}
-                <li class="page-item">
-                    <a class="page-link" href="/?tab=thuc_don&page={{ i }}{% if ban_id %}&ban_id={{ ban_id }}{% endif %}">{{ i }}</a>
-                </li>
-                {% endfor %}
-            </ul>
-            {% else %}
-            <div class="alert alert-warning mt-2">
-                KHÔNG có món ăn nào!
-            </div>
-            {% endif %}
+        <ul class="pagination mt-2">
+            {% for i in range(1, pages + 1) %}
+            <li class="page-item {% if i == page %}active{% endif %}">
+                <a class="page-link"
+                   href="/?tab=thuc_don&page={{ i }}{% if ban_id %}&ban_id={{ ban_id }}{% endif %}{% if kw %}&kw={{ kw }}{% endif %}{% if nhom_mon_id %}&nhom_mon_id={{ nhom_mon_id }}{% endif %}">{{ i }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="alert alert-warning mt-2">KHÔNG có món ăn nào!</div>
+        {% endif %}
         {% endif %}
     </div>
 
     <div class="col-md-5">
         <h4 class="text-primary">
-            {% if ban_id %}
-                Phiếu gọi món - Bàn #{{ ban_id }}
+            {% if ban_chon %}
+                Phiếu gọi món - Bàn {{ ban_chon.so_ban }}
             {% else %}
                 Chưa chọn bàn
             {% endif %}
@@ -95,20 +108,34 @@
                 <th>Đơn giá</th>
                 <th>Thành tiền</th>
             </tr>
-            <!-- TODO: Hiển thị danh sách ChiTietPhieuGoiMon của bàn đang chọn -->
-            <tr>
-                <td colspan="4" class="text-center text-muted">Chưa có món nào trong phiếu</td>
-            </tr>
+            {% if phieu and phieu.chi_tiets %}
+                {% for ct in phieu.chi_tiets %}
+                <tr>
+                    <td>
+                        {{ ct.mon_an.ten_mon }}
+                        {% if ct.ghi_chu %}<br><small class="text-muted">({{ ct.ghi_chu }})</small>{% endif %}
+                    </td>
+                    <td>{{ ct.so_luong }}</td>
+                    <td>{{ "{:,.0f}".format(ct.don_gia) }}</td>
+                    <td>{{ "{:,.0f}".format(ct.thanh_tien) }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">Chưa có món nào trong phiếu</td>
+                </tr>
+            {% endif %}
         </table>
 
         <div class="d-flex justify-content-between align-items-center mt-3">
-            <h5>Tổng tiền: <span class="text-danger">0 VNĐ</span></h5>
+            <h5>Tổng tiền: <span class="text-danger">{{ "{:,.0f}".format(tong_tien) }} VNĐ</span></h5>
         </div>
 
         <div class="mt-3">
-            <!-- TODO: Xử lý xác nhận gửi phiếu sang bếp (UC01) -->
-            <button class="btn btn-primary">Gửi bếp</button>
-            <a href="/thanh-toan" class="btn btn-success">Thanh toán</a>
+            <button class="btn btn-primary" onclick="guiBep('{{ ban_id or '' }}')">Gửi bếp</button>
+            {% if phieu %}
+            <a href="/thanh-toan?phieu_id={{ phieu.id }}" class="btn btn-success">Thanh toán</a>
+            {% endif %}
         </div>
     </div>
 </div>

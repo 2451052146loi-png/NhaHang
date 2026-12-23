@@ -5,7 +5,15 @@
 {% block content %}
 <h1 class="text-center text-success mt-2">ĐĂNG NHẬP HỆ THỐNG</h1>
 
-<form method="post" action="/login?next=/">
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<form method="post" action="">
     <div class="form-floating mb-3 mt-3">
       <input type="text" class="form-control" id="username" placeholder="Tên đăng nhập" name="username" required />
       <label for="username">Tên đăng nhập</label>

@@ -1,10 +1,12 @@
 from flask_admin.contrib.sqla import ModelView
 from flask_admin import BaseView, expose, Admin, AdminIndexView
+from flask_admin.menu import MenuLink
 from wtforms.fields.numeric import FloatField
+from wtforms.validators import DataRequired, InputRequired, NumberRange
 from flask_login import logout_user, current_user
-from flask import redirect
+from flask import redirect, request
 
-from eapp.models import NhomMon, MonAn, Ban, QuyDinh
+from eapp.models import NhomMon, MonAn, Ban, QuyDinh, NhanVien
 from eapp import app, db, dao
 
 
@@ -28,15 +30,26 @@ class BaseAdminView(BaseView):
 
 
 class MonAnView(AdminView):
-    column_list = ['id', 'ten_mon', 'don_gia', 'trang_thai', 'nhom_mon_id']
+    column_list = ['id', 'ten_mon', 'don_gia', 'trang_thai', 'nhom_mon']
     column_searchable_list = ['ten_mon']
     can_export = True
     edit_modal = True
     column_editable_list = ['ten_mon']
     column_filters = ['ten_mon', 'don_gia']
-    form_overrides = {
-        'don_gia': FloatField
+    form_overrides = {'don_gia': FloatField}
+    form_args = {
+        'ten_mon': {'validators': [DataRequired(message='Vui lòng nhập tên món!')]},
+        'don_gia': {'validators': [InputRequired(message='Vui lòng nhập đơn giá!'),
+                                   NumberRange(min=0, message='Đơn giá không được âm!')]}
     }
+
+
+class NhanVienView(AdminView):
+    can_create = False
+    column_list = ['id', 'ho_ten', 'username', 'vai_tro', 'dang_hoat_dong']
+    column_searchable_list = ['ho_ten', 'username']
+    column_filters = ['dang_hoat_dong']
+    form_columns = ['ho_ten', 'username', 'vai_tro', 'dang_hoat_dong']
 
 
 class StatsView(BaseAdminView):
@@ -45,9 +58,13 @@ class StatsView(BaseAdminView):
 
     @expose('/')
     def index(self):
+        ngay = request.args.get('ngay')
+        thang = request.args.get('thang')
         return self.render('admin/stats.html',
-                           doanh_thu=dao.stats_doanh_thu(),
-                           mon_ban_chay=dao.stats_mon_ban_chay())
+                           ngay=ngay or '',
+                           thang=thang or '',
+                           doanh_thu=dao.stats_doanh_thu(ngay=ngay, thang=thang),
+                           mon_ban_chay=dao.stats_mon_ban_chay(ngay=ngay, thang=thang))
 
 
 class LogoutView(BaseAdminView):
@@ -61,5 +78,7 @@ admin.add_view(AdminView(NhomMon, db.session, name='Nhóm món'))
 admin.add_view(MonAnView(MonAn, db.session, name='Món ăn'))
 admin.add_view(AdminView(Ban, db.session, name='Bàn'))
 admin.add_view(AdminView(QuyDinh, db.session, name='Quy định'))
+admin.add_view(NhanVienView(NhanVien, db.session, name='Nhân viên'))
 admin.add_view(StatsView(name='Thống kê - Báo cáo'))
 admin.add_view(LogoutView(name='Đăng xuất'))
+admin.add_link(MenuLink(name='Về trang Gọi món', url='/'))
