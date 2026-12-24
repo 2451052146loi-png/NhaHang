@@ -1,0 +1,32 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+
+    <div class="row mt-5">
+  <div class="col-6">
+    <table class="table">
+      <tr>
+          <th>Id</th>
+          <th>Tên danh mục</th>
+          <th>Số lượng</th>
+          <th>Trạng Thái</th>
+          <th>Nhóm Món</th>
+
+      </tr>
+      {% for s in stats %}
+      <tr>
+        <td>{{ s[0] }}</td>
+        <td>{{ s[1] }}</td>
+        <td>{{ s[2] }}</td>
+        <td>{{ s[3] }}</td>
+        <td>{{ s[4] }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="col-6">
+    <canvas id="myChart"></canvas>
+  </div>
+</div>
+
+{% endblock %}
