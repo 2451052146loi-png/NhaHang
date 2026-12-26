@@ -25,7 +25,10 @@ def index():
     ban_chon = dao.get_ban_by_id(ban_id) if ban_id else None
     tab = request.args.get('tab', 'thuc_don')
 
-    phieu = dao.get_phieu_dang_mo_by_ban(ban_id) if ban_id else None
+    if ban_id and current_user.is_authenticated:
+        phieu = dao.get_or_create_phieu(ban_id, current_user.id)
+    else:
+        phieu = dao.get_phieu_dang_mo_by_ban(ban_id) if ban_id else None
     tong_tien = sum(c.thanh_tien for c in phieu.chi_tiets) if phieu else 0
     thong_baos = dao.load_thong_bao_chua_doc(current_user.id) if current_user.is_authenticated else []
 
