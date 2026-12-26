@@ -4,6 +4,10 @@ from flask_login import login_user, logout_user, login_required, current_user
 from eapp import app, dao, login, utils
 
 
+def has_role(*roles):
+    return current_user.is_authenticated and current_user.vai_tro and current_user.vai_tro.ma_vai_tro in roles
+
+
 @app.route('/')
 def index():
     kw = request.args.get('kw')
@@ -11,14 +15,20 @@ def index():
     page = int(request.args.get('page', 1))
 
     mon_ans = dao.load_mon_an(kw=kw, nhom_mon_id=nhom_mon_id, page=page)
+    ban_trang_thai = request.args.get('ban_trang_thai', '')
     bans = dao.load_ban()
+    if ban_trang_thai:
+        bans = [b for b in bans if b.trang_thai == ban_trang_thai]
     ban_id = request.args.get('ban_id')
     if not ban_id and bans:
         ban_id = bans[0].id
     ban_chon = dao.get_ban_by_id(ban_id) if ban_id else None
     tab = request.args.get('tab', 'thuc_don')
 
-    phieu = dao.get_phieu_dang_mo_by_ban(ban_id) if ban_id else None
+    if ban_id and current_user.is_authenticated:
+        phieu = dao.get_or_create_phieu(ban_id, current_user.id)
+    else:
+        phieu = dao.get_phieu_dang_mo_by_ban(ban_id) if ban_id else None
     tong_tien = sum(c.thanh_tien for c in phieu.chi_tiets) if phieu else 0
     thong_baos = dao.load_thong_bao_chua_doc(current_user.id) if current_user.is_authenticated else []
 
@@ -36,6 +46,7 @@ def index():
                            phieu=phieu,
                            tong_tien=tong_tien,
                            thong_baos=thong_baos,
+                           ban_trang_thai=ban_trang_thai,
                            pages=math.ceil(total / page_size))
 
 
@@ -43,6 +54,8 @@ def index():
 def api_goi_mon():
     if not current_user.is_authenticated:
         return jsonify({'status': 401, 'err_msg': 'Vui lòng đăng nhập để gọi món!'})
+    if not has_role('PHUC_VU', 'QUAN_TRI', 'QUAN_LY'):
+        return jsonify({'status': 403, 'err_msg': 'Bạn không có quyền gọi món!'})
     try:
         data = request.json
         dao.them_mon_vao_phieu(
@@ -61,6 +74,8 @@ def api_goi_mon():
 def api_gui_bep():
     if not current_user.is_authenticated:
         return jsonify({'status': 401, 'err_msg': 'Vui lòng đăng nhập!'})
+    if not has_role('PHUC_VU', 'QUAN_TRI', 'QUAN_LY'):
+        return jsonify({'status': 403, 'err_msg': 'Bạn không có quyền gửi bếp!'})
     try:
         dao.xac_nhan_gui_bep(request.json.get('ban_id'))
         return jsonify({'status': 200})
@@ -72,6 +87,8 @@ def api_gui_bep():
 def api_da_doc_thong_bao(tb_id):
     if not current_user.is_authenticated:
         return jsonify({'status': 401, 'err_msg': 'Vui lòng đăng nhập!'})
+    if not has_role('PHUC_VU', 'QUAN_TRI', 'QUAN_LY'):
+        return jsonify({'status': 403, 'err_msg': 'Bạn không có quyền thao tác thông báo!'})
     dao.danh_dau_da_doc_thong_bao(tb_id)
     return jsonify({'status': 200})
 
@@ -79,14 +96,19 @@ def api_da_doc_thong_bao(tb_id):
 @app.route('/bep')
 @login_required
 def bep_view():
+    trang_thai = request.args.get('trang_thai', '')
     ds_mon = dao.load_mon_can_che_bien()
-    return render_template('bep.html', ds_mon=ds_mon)
+    if trang_thai:
+        ds_mon = [c for c in ds_mon if c.trang_thai_che_bien == trang_thai]
+    return render_template('bep.html', ds_mon=ds_mon, trang_thai=trang_thai)
 
 
 @app.route('/api/bep/<int:chi_tiet_id>', methods=['put'])
 def api_bep_cap_nhat(chi_tiet_id):
     if not current_user.is_authenticated:
         return jsonify({'status': 401, 'err_msg': 'Vui lòng đăng nhập!'})
+    if not has_role('DAU_BEP', 'QUAN_TRI', 'QUAN_LY'):
+        return jsonify({'status': 403, 'err_msg': 'Bạn không có quyền cập nhật trạng thái bếp!'})
     try:
         trang_thai = request.json.get('trang_thai')
         dao.cap_nhat_trang_thai_mon(chi_tiet_id, trang_thai)
@@ -117,6 +139,8 @@ def thanh_toan_view():
 def api_thanh_toan(phieu_id):
     if not current_user.is_authenticated:
         return jsonify({'status': 401, 'err_msg': 'Vui lòng đăng nhập!'})
+    if not has_role('THU_NGAN','QUAN_TRI', 'QUAN_LY'):
+        return jsonify({'status': 403, 'err_msg': 'Bạn không có quyền thanh toán hóa đơn!'})
     try:
         hd = dao.thanh_toan_phieu(phieu_id, current_user.id)
         return jsonify({'status': 200, 'hoa_don_id': hd.id})

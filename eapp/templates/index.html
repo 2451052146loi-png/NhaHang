@@ -29,6 +29,11 @@
         </ul>
 
         {% if tab == 'ban' %}
+        <div class="mb-3 d-flex gap-2">
+            <a href="/?tab=ban" class="btn btn-sm {% if not ban_trang_thai %}btn-dark{% else %}btn-outline-dark{% endif %}">Tất cả</a>
+            <a href="/?tab=ban&ban_trang_thai=TRONG" class="btn btn-sm {% if ban_trang_thai == 'TRONG' %}btn-success{% else %}btn-outline-success{% endif %}">Trống</a>
+            <a href="/?tab=ban&ban_trang_thai=DANG_PHUC_VU" class="btn btn-sm {% if ban_trang_thai == 'DANG_PHUC_VU' %}btn-warning{% else %}btn-outline-warning{% endif %}">Đang phục vụ</a>
+        </div>
         <div class="row">
             {% for b in bans %}
             <div class="col-md-4 col-6 p-2">
@@ -134,7 +139,6 @@
         <div class="mt-3">
             <button class="btn btn-primary" onclick="guiBep('{{ ban_id or '' }}')">Gửi bếp</button>
             {% if phieu %}
-            <a href="/thanh-toan?phieu_id={{ phieu.id }}" class="btn btn-success">Thanh toán</a>
             {% endif %}
         </div>
     </div>

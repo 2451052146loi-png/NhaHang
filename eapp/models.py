@@ -87,7 +87,6 @@ class PhieuGoiMon(BaseModel):
     trang_thai = Column(String(20), default='DANG_MO')
     ban_id = Column(Integer, ForeignKey(Ban.id), nullable=False)
     nhan_vien_id = Column(Integer, ForeignKey(NhanVien.id), nullable=False)
-    ban_dang_mo = Column(Integer)
     chi_tiets = relationship('ChiTietPhieuGoiMon', backref='phieu_goi_mon', lazy=True)
 
 
@@ -116,7 +115,6 @@ class HoaDon(BaseModel):
     nhan_vien_id = Column(Integer, ForeignKey(NhanVien.id), nullable=False)
     quy_dinh_id = Column(Integer, ForeignKey(QuyDinh.id), nullable=False)
     phieu_goi_mon = relationship('PhieuGoiMon', lazy=True)
-
 
 class ThongBao(BaseModel):
     __tablename__ = 'thong_bao'

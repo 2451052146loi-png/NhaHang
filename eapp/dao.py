@@ -59,8 +59,7 @@ def get_or_create_phieu(ban_id, nhan_vien_id):
         phieu = PhieuGoiMon(
             ban_id=int(ban_id),
             nhan_vien_id=nhan_vien_id,
-            trang_thai='DANG_MO',
-            ban_dang_mo=int(ban_id)
+            trang_thai='DANG_MO'
         )
         db.session.add(phieu)
         db.session.commit()
@@ -189,7 +188,6 @@ def thanh_toan_phieu(phieu_id, nhan_vien_id):
         quy_dinh_id=qd.id
     )
     phieu.trang_thai = 'DA_THANH_TOAN'
-    phieu.ban_dang_mo = None
     phieu.ban.trang_thai = 'TRONG'
 
     db.session.add(hd)
