@@ -114,7 +114,7 @@ class HoaDon(BaseModel):
     phieu_goi_mon_id = Column(Integer, ForeignKey(PhieuGoiMon.id), nullable=False, unique=True)
     nhan_vien_id = Column(Integer, ForeignKey(NhanVien.id), nullable=False)
     quy_dinh_id = Column(Integer, ForeignKey(QuyDinh.id), nullable=False)
-
+    phieu_goi_mon = relationship('PhieuGoiMon', lazy=True)
 
 class ThongBao(BaseModel):
     __tablename__ = 'thong_bao'
