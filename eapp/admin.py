@@ -11,6 +11,9 @@ from eapp import app, db, dao
 
 
 class MyAdminIndexView(AdminIndexView):
+    def is_accessible(self) -> bool:
+        return current_user.is_authenticated and current_user.vai_tro.ma_vai_tro in ['QUAN_TRI', 'QUAN_LY']
+
     @expose('/')
     def index(self):
         return self.render('admin/index.html', stats=dao.count_mon_an_by_nhom())
@@ -54,7 +57,7 @@ class NhanVienView(AdminView):
 
 class StatsView(BaseAdminView):
     def is_accessible(self) -> bool:
-        return current_user.is_authenticated and current_user.vai_tro.ma_vai_tro in ['QUAN_TRI', 'QUAN_LY']
+        return current_user.is_authenticated and current_user.vai_tro.ma_vai_tro == 'QUAN_LY'
 
     @expose('/')
     def index(self):

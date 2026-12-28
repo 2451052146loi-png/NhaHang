@@ -46,8 +46,14 @@ if __name__ == '__main__':
                 MonAn(ten_mon='Lẩu hải sản', don_gia=250000, nhom_mon_id=n1.id),
                 MonAn(ten_mon='Cơm chiên dương châu', don_gia=85000, nhom_mon_id=n1.id),
                 MonAn(ten_mon='Gà nướng mật ong', don_gia=180000, nhom_mon_id=n1.id),
+                MonAn(ten_mon='Bò lúc lắc khoai tây', don_gia=165000, nhom_mon_id=n1.id),
+                MonAn(ten_mon='Tôm hấp bia', don_gia=195000, nhom_mon_id=n1.id),
+                MonAn(ten_mon='Mực xào sa tế', don_gia=145000, nhom_mon_id=n1.id),
+                MonAn(ten_mon='Cá diêu hồng chiên xù', don_gia=170000, nhom_mon_id=n1.id),
                 MonAn(ten_mon='Nước suối', don_gia=10000, nhom_mon_id=n2.id),
-                MonAn(ten_mon='Trà đào cam sả', don_gia=35000, nhom_mon_id=n2.id)
+                MonAn(ten_mon='Trà đào cam sả', don_gia=35000, nhom_mon_id=n2.id),
+                MonAn(ten_mon='Coca Cola', don_gia=20000, nhom_mon_id=n2.id),
+                MonAn(ten_mon='Nước ép cam', don_gia=40000, nhom_mon_id=n2.id)
             ])
             db.session.commit()
 
@@ -56,6 +62,8 @@ if __name__ == '__main__':
                 Ban(so_ban='01'),
                 Ban(so_ban='02'),
                 Ban(so_ban='03'),
-                Ban(so_ban='05')
+                Ban(so_ban='04'),
+                Ban(so_ban='05'),
+                Ban(so_ban='06')
             ])
             db.session.commit()
