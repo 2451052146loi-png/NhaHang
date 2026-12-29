@@ -20,19 +20,23 @@
         <ul class="nav nav-tabs mb-3">
             <li class="nav-item">
                 <a class="nav-link {% if tab == 'ban' %}active{% endif %}"
-                   href="/?tab=ban{% if ban_id %}&ban_id={{ ban_id }}{% endif %}">Phòng bàn</a>
+                    href="/?tab=ban{% if ban_id %}&ban_id={{ ban_id }}{% endif %}">Phòng bàn</a>
             </li>
             <li class="nav-item">
                 <a class="nav-link {% if tab != 'ban' %}active{% endif %}"
-                   href="/?tab=thuc_don{% if ban_id %}&ban_id={{ ban_id }}{% endif %}">Thực đơn</a>
+                    href="/?tab=thuc_don{% if ban_id %}&ban_id={{ ban_id }}{% endif %}">Thực đơn</a>
             </li>
         </ul>
 
         {% if tab == 'ban' %}
         <div class="mb-3 d-flex gap-2">
-            <a href="/?tab=ban" class="btn btn-sm {% if not ban_trang_thai %}btn-dark{% else %}btn-outline-dark{% endif %}">Tất cả</a>
-            <a href="/?tab=ban&ban_trang_thai=TRONG" class="btn btn-sm {% if ban_trang_thai == 'TRONG' %}btn-success{% else %}btn-outline-success{% endif %}">Trống</a>
-            <a href="/?tab=ban&ban_trang_thai=DANG_PHUC_VU" class="btn btn-sm {% if ban_trang_thai == 'DANG_PHUC_VU' %}btn-warning{% else %}btn-outline-warning{% endif %}">Đang phục vụ</a>
+            <a href="/?tab=ban"
+                class="btn btn-sm {% if not ban_trang_thai %}btn-dark{% else %}btn-outline-dark{% endif %}">Tất cả</a>
+            <a href="/?tab=ban&ban_trang_thai=TRONG"
+                class="btn btn-sm {% if ban_trang_thai == 'TRONG' %}btn-success{% else %}btn-outline-success{% endif %}">Trống</a>
+            <a href="/?tab=ban&ban_trang_thai=DANG_PHUC_VU"
+                class="btn btn-sm {% if ban_trang_thai == 'DANG_PHUC_VU' %}btn-warning{% else %}btn-outline-warning{% endif %}">Đang
+                phục vụ</a>
         </div>
         <div class="row">
             {% for b in bans %}
@@ -57,10 +61,11 @@
         </form>
 
         <div class="mb-2">
-            <a href="/?tab=thuc_don{% if ban_id %}&ban_id={{ ban_id }}{% endif %}" class="btn btn-outline-primary btn-sm">Tất cả</a>
+            <a href="/?tab=thuc_don{% if ban_id %}&ban_id={{ ban_id }}{% endif %}"
+                class="btn btn-outline-primary btn-sm">Tất cả</a>
             {% for n in nhom_mons %}
             <a href="/?tab=thuc_don&nhom_mon_id={{ n.id }}{% if ban_id %}&ban_id={{ ban_id }}{% endif %}"
-               class="btn btn-outline-secondary btn-sm">{{ n.ten_nhom }}</a>
+                class="btn btn-outline-secondary btn-sm">{{ n.ten_nhom }}</a>
             {% endfor %}
         </div>
 
@@ -72,10 +77,12 @@
                     <div class="card-body">
                         <h5 class="card-title">{{ m.ten_mon }}</h5>
                         <p class="card-text text-primary">{{ "{:,.0f}".format(m.don_gia) }} VNĐ</p>
-                        <input type="text" id="gc-{{ m.id }}" placeholder="Ghi chú..." class="form-control form-control-sm mb-2" />
+                        <input type="text" id="gc-{{ m.id }}" placeholder="Ghi chú..."
+                            class="form-control form-control-sm mb-2" />
                         <div class="input-group input-group-sm">
                             <input type="number" id="sl-{{ m.id }}" value="1" min="1" class="form-control" />
-                            <button class="btn btn-danger" onclick="themMon('{{ ban_id or '' }}', {{ m.id }})">Thêm</button>
+                            <button class="btn btn-danger"
+                                onclick="themMon('{{ ban_id or '' }}', {{ m.id }}, '{{ m.ten_mon|escape }}', {{ m.don_gia }})">Thêm</button>
                         </div>
                     </div>
                 </div>
@@ -87,7 +94,8 @@
             {% for i in range(1, pages + 1) %}
             <li class="page-item {% if i == page %}active{% endif %}">
                 <a class="page-link"
-                   href="/?tab=thuc_don&page={{ i }}{% if ban_id %}&ban_id={{ ban_id }}{% endif %}{% if kw %}&kw={{ kw }}{% endif %}{% if nhom_mon_id %}&nhom_mon_id={{ nhom_mon_id }}{% endif %}">{{ i }}</a>
+                    href="/?tab=thuc_don&page={{ i }}{% if ban_id %}&ban_id={{ ban_id }}{% endif %}{% if kw %}&kw={{ kw }}{% endif %}{% if nhom_mon_id %}&nhom_mon_id={{ nhom_mon_id }}{% endif %}">{{
+                    i }}</a>
             </li>
             {% endfor %}
         </ul>
@@ -100,40 +108,31 @@
     <div class="col-md-5">
         <h4 class="text-primary">
             {% if ban_chon %}
-                Phiếu gọi món - Bàn {{ ban_chon.so_ban }}
+            Phiếu gọi món - Bàn {{ ban_chon.so_ban }}
             {% else %}
-                Chưa chọn bàn
+            Chưa chọn bàn
             {% endif %}
         </h4>
 
-        <table class="table table-bordered mt-2">
-            <tr>
-                <th>Món ăn</th>
-                <th>SL</th>
-                <th>Đơn giá</th>
-                <th>Thành tiền</th>
-            </tr>
-            {% if phieu and phieu.chi_tiets %}
-                {% for ct in phieu.chi_tiets %}
+        <table class="table table-bordered mt-2" id="gio-tam-table" data-ban-id="{{ ban_id or '' }}">
+            <thead>
                 <tr>
-                    <td>
-                        {{ ct.mon_an.ten_mon }}
-                        {% if ct.ghi_chu %}<br><small class="text-muted">({{ ct.ghi_chu }})</small>{% endif %}
-                    </td>
-                    <td>{{ ct.so_luong }}</td>
-                    <td>{{ "{:,.0f}".format(ct.don_gia) }}</td>
-                    <td>{{ "{:,.0f}".format(ct.thanh_tien) }}</td>
+                    <th>Món ăn</th>
+                    <th>SL</th>
+                    <th>Đơn giá</th>
+                    <th>Thành tiền</th>
+                    <th></th>
                 </tr>
-                {% endfor %}
-            {% else %}
+            </thead>
+            <tbody id="gio-tam-body">
                 <tr>
-                    <td colspan="4" class="text-center text-muted">Chưa có món nào trong phiếu</td>
+                    <td colspan="5" class="text-center text-muted">Chưa có món nào trong phiếu</td>
                 </tr>
-            {% endif %}
+            </tbody>
         </table>
 
         <div class="d-flex justify-content-between align-items-center mt-3">
-            <h5>Tổng tiền: <span class="text-danger">{{ "{:,.0f}".format(tong_tien) }} VNĐ</span></h5>
+            <h5>Tổng tiền: <span class="text-danger" id="gio-tam-tong">0 VNĐ</span></h5>
         </div>
 
         <div class="mt-3">
