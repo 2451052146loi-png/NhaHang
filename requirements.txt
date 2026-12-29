@@ -4,3 +4,5 @@ flask-login
 flask-admin
 pymysql
 wtforms
+gunicorn
+
