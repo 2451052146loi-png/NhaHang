@@ -102,6 +102,17 @@ def them_mon_vao_phieu(ban_id, mon_an_id, so_luong, ghi_chu, nhan_vien_id):
     return phieu
 
 
+def xoa_mon_khoi_phieu(chi_tiet_id):
+    ct = ChiTietPhieuGoiMon.query.get(int(chi_tiet_id))
+    if not ct:
+        raise ValueError("Không tìm thấy món cần xóa!")
+    if ct.trang_thai_che_bien != 'NHAP':
+        raise ValueError("Chỉ có thể xóa món chưa gửi bếp!")
+
+    db.session.delete(ct)
+    db.session.commit()
+
+
 def xac_nhan_gui_bep(ban_id):
     phieu = get_phieu_dang_mo_by_ban(ban_id)
     if not phieu or not phieu.chi_tiets:

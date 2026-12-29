@@ -29,7 +29,6 @@ def index():
         phieu = dao.get_or_create_phieu(ban_id, current_user.id)
     else:
         phieu = dao.get_phieu_dang_mo_by_ban(ban_id) if ban_id else None
-    tong_tien = sum(c.thanh_tien for c in phieu.chi_tiets) if phieu else 0
     thong_baos = dao.load_thong_bao_chua_doc(current_user.id) if current_user.is_authenticated else []
 
     page_size = app.config['PAGE_SIZE']
@@ -44,30 +43,9 @@ def index():
                            nhom_mon_id=nhom_mon_id,
                            page=page,
                            phieu=phieu,
-                           tong_tien=tong_tien,
                            thong_baos=thong_baos,
                            ban_trang_thai=ban_trang_thai,
                            pages=math.ceil(total / page_size))
-
-
-@app.route('/api/goi-mon', methods=['post'])
-def api_goi_mon():
-    if not current_user.is_authenticated:
-        return jsonify({'status': 401, 'err_msg': 'Vui lòng đăng nhập để gọi món!'})
-    if not has_role('PHUC_VU', 'QUAN_TRI', 'QUAN_LY'):
-        return jsonify({'status': 403, 'err_msg': 'Bạn không có quyền gọi món!'})
-    try:
-        data = request.json
-        dao.them_mon_vao_phieu(
-            ban_id=data.get('ban_id'),
-            mon_an_id=data.get('mon_an_id'),
-            so_luong=int(data.get('so_luong', 1)),
-            ghi_chu=data.get('ghi_chu', ''),
-            nhan_vien_id=current_user.id
-        )
-        return jsonify({'status': 200})
-    except Exception as ex:
-        return jsonify({'status': 400, 'err_msg': str(ex)})
 
 
 @app.route('/api/gui-bep', methods=['post'])
@@ -77,7 +55,21 @@ def api_gui_bep():
     if not has_role('PHUC_VU', 'QUAN_TRI', 'QUAN_LY'):
         return jsonify({'status': 403, 'err_msg': 'Bạn không có quyền gửi bếp!'})
     try:
-        dao.xac_nhan_gui_bep(request.json.get('ban_id'))
+        data = request.json
+        ban_id = data.get('ban_id')
+        items = data.get('items', [])
+        if not items:
+            raise ValueError("Chưa có món nào trong phiếu để gửi bếp!")
+
+        for item in items:
+            dao.them_mon_vao_phieu(
+                ban_id=ban_id,
+                mon_an_id=item['mon_an_id'],
+                so_luong=int(item['so_luong']),
+                ghi_chu=item.get('ghi_chu', ''),
+                nhan_vien_id=current_user.id
+            )
+        dao.xac_nhan_gui_bep(ban_id)
         return jsonify({'status': 200})
     except Exception as ex:
         return jsonify({'status': 400, 'err_msg': str(ex)})

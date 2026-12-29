@@ -7,8 +7,12 @@
 
 <div class="d-flex justify-content-center gap-2 mt-2">
     <a href="/bep" class="btn btn-sm {% if not trang_thai %}btn-dark{% else %}btn-outline-dark{% endif %}">Tất cả</a>
-    <a href="/bep?trang_thai=CHO" class="btn btn-sm {% if trang_thai == 'CHO' %}btn-warning{% else %}btn-outline-warning{% endif %}">Chờ chế biến</a>
-    <a href="/bep?trang_thai=DANG_NAU" class="btn btn-sm {% if trang_thai == 'DANG_NAU' %}btn-primary{% else %}btn-outline-primary{% endif %}">Đang nấu</a>
+    <a href="/bep?trang_thai=CHO"
+        class="btn btn-sm {% if trang_thai == 'CHO' %}btn-warning{% else %}btn-outline-warning{% endif %}">Chờ chế
+        biến</a>
+    <a href="/bep?trang_thai=DANG_NAU"
+        class="btn btn-sm {% if trang_thai == 'DANG_NAU' %}btn-primary{% else %}btn-outline-primary{% endif %}">Đang
+        nấu</a>
 </div>
 
 {% if ds_mon %}
