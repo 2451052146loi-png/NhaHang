@@ -21,7 +21,7 @@ CREATE TABLE nhan_vien (
 CREATE TABLE ban (
   id         INT AUTO_INCREMENT PRIMARY KEY,
   so_ban     VARCHAR(10) NOT NULL UNIQUE,
-  trang_thai VARCHAR(20) NOT NULL DEFAULT 'TRONG'  -- TRONG, DANG_PHUC_VU
+  trang_thai VARCHAR(20) NOT NULL DEFAULT 'TRONG'
 );
 
 CREATE TABLE nhom_mon (
@@ -33,22 +33,22 @@ CREATE TABLE mon_an (
   id          INT AUTO_INCREMENT PRIMARY KEY,
   ten_mon     VARCHAR(150)  NOT NULL,
   don_gia     DECIMAL(12,2) NOT NULL,
-  trang_thai  VARCHAR(20)   NOT NULL DEFAULT 'CON_BAN',  -- CON_BAN, NGUNG_BAN
+  trang_thai  VARCHAR(20)   NOT NULL DEFAULT 'CON_BAN',
   nhom_mon_id INT NOT NULL,
   CONSTRAINT fk_mon_an_nhom FOREIGN KEY (nhom_mon_id) REFERENCES nhom_mon(id)
 );
 
 CREATE TABLE quy_dinh (
   id                   INT AUTO_INCREMENT PRIMARY KEY,
-  vat                  DECIMAL(5,4)  NOT NULL,     -- 0.1000 = 10%
-  giam_gia             DECIMAL(5,4)  NOT NULL,     -- 0.0500 = 5%
-  muc_ap_dung_giam_gia DECIMAL(12,2) NOT NULL      -- 500000
+  vat                  DECIMAL(5,4)  NOT NULL,
+  giam_gia             DECIMAL(5,4)  NOT NULL,
+  muc_ap_dung_giam_gia DECIMAL(12,2) NOT NULL
 );
 
 CREATE TABLE phieu_goi_mon (
   id            INT AUTO_INCREMENT PRIMARY KEY,
   ngay_gio_tao  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  trang_thai    VARCHAR(20) NOT NULL DEFAULT 'DANG_MO',  -- DANG_MO, DA_THANH_TOAN
+  trang_thai    VARCHAR(20) NOT NULL DEFAULT 'DANG_MO',
   ban_id        INT NOT NULL,
   nhan_vien_id  INT NOT NULL,
 
@@ -63,7 +63,7 @@ CREATE TABLE chi_tiet_phieu_goi_mon (
   so_luong            INT NOT NULL,
   don_gia             DECIMAL(12,2) NOT NULL,
   ghi_chu             VARCHAR(255),
-  trang_thai_che_bien VARCHAR(20) NOT NULL DEFAULT 'CHO',  -- CHO, DANG_NAU, HOAN_THANH
+  trang_thai_che_bien VARCHAR(20) NOT NULL DEFAULT 'CHO',
   thanh_tien          DECIMAL(14,2) NOT NULL DEFAULT 0,
 
   CONSTRAINT fk_ct_phieu FOREIGN KEY (phieu_goi_mon_id) REFERENCES phieu_goi_mon(id) ON DELETE CASCADE,
@@ -78,7 +78,7 @@ CREATE TABLE hoa_don (
   tien_giam_gia     DECIMAL(14,2) NOT NULL DEFAULT 0,
   tien_vat          DECIMAL(14,2) NOT NULL DEFAULT 0,
   tong_thanh_toan   DECIMAL(14,2) NOT NULL,
-  phieu_goi_mon_id  INT NOT NULL UNIQUE,           -- 1 phiếu có tối đa 1 hóa đơn
+  phieu_goi_mon_id  INT NOT NULL UNIQUE,
   nhan_vien_id      INT NOT NULL,
   quy_dinh_id       INT NOT NULL,
   CONSTRAINT fk_hd_phieu    FOREIGN KEY (phieu_goi_mon_id) REFERENCES phieu_goi_mon(id),

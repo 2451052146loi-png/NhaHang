@@ -45,7 +45,6 @@ def get_quy_dinh():
     return QuyDinh.query.order_by(QuyDinh.id.desc()).first()
 
 
-# --- UC01: GỌI MÓN ---
 def get_phieu_dang_mo_by_ban(ban_id):
     return PhieuGoiMon.query.filter(
         PhieuGoiMon.ban_id == int(ban_id),
@@ -124,7 +123,6 @@ def xac_nhan_gui_bep(ban_id):
     return phieu
 
 
-# --- UC02: BẾP ---
 def load_mon_can_che_bien():
     return ChiTietPhieuGoiMon.query.filter(
         ChiTietPhieuGoiMon.trang_thai_che_bien != 'HOAN_THANH'
@@ -164,7 +162,6 @@ def danh_dau_da_doc_thong_bao(thong_bao_id):
     return tb
 
 
-# --- UC03: THANH TOÁN ---
 def load_phieu_chua_thanh_toan():
     return PhieuGoiMon.query.filter(
         PhieuGoiMon.trang_thai == 'DANG_MO'
@@ -206,7 +203,6 @@ def thanh_toan_phieu(phieu_id, nhan_vien_id):
     return hd
 
 
-# --- ĐĂNG NHẬP & ĐĂNG KÝ ---
 def authenticate(username, password):
     password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
     return NhanVien.query.filter(
@@ -242,7 +238,6 @@ def add_user(ho_ten, username, password):
     return u
 
 
-# --- UC04: THỐNG KÊ - BÁO CÁO ---
 def count_mon_an_by_nhom():
     return (db.session.query(NhomMon.id, NhomMon.ten_nhom, func.count(MonAn.id))
             .join(MonAn, MonAn.nhom_mon_id == NhomMon.id, isouter=True)
